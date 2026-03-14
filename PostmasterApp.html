@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0"/>
+<title>KUKUDABAHALI BO - Delivery Register</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Noto+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+:root{--red:#c0392b;--darkred:#922b21;--cream:#fdf6ec;--tan:#e8d5b0;--brown:#7b5e3a;--dark:#1a1a1a;--light:#888;--green:#1e8449;--orange:#d35400;--blue:#1a5276;--radius:6px;--shadow:0 2px 12px rgba(0,0,0,0.12);}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Noto Sans',sans-serif;background:#f0ebe3;color:var(--dark);min-height:100vh;}
+header{background:var(--red);position:sticky;top:0;z-index:200;box-shadow:0 3px 16px rgba(0,0,0,0.25);}
+.header-inner{display:flex;align-items:center;gap:14px;padding:12px 16px;}
+.post-logo{width:44px;height:44px;background:white;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.post-logo svg{width:28px;height:28px;}
+.header-text h1{font-family:'Rajdhani',sans-serif;font-size:1.25rem;font-weight:700;color:white;letter-spacing:.5px;line-height:1.1;}
+.header-text p{font-size:.72rem;color:rgba(255,255,255,.82);margin-top:1px;}
+.tabs{display:flex;background:var(--darkred);}
+.tab{flex:1;padding:9px 3px;text-align:center;font-family:'Rajdhani',sans-serif;font-size:.78rem;font-weight:500;color:rgba(255,255,255,.7);cursor:pointer;border-bottom:3px solid transparent;transition:all .2s;letter-spacing:.3px;}
+.tab.active{color:white;border-bottom:3px solid #f9ca24;background:rgba(255,255,255,.08);}
+main{padding:16px;max-width:600px;margin:0 auto;}
+.card{background:white;border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:16px;overflow:hidden;}
+.card-header{background:var(--cream);border-bottom:2px solid var(--tan);padding:12px 16px;display:flex;align-items:center;gap:10px;}
+.card-header h2{font-family:'Rajdhani',sans-serif;font-size:1.05rem;font-weight:700;color:var(--brown);}
+.card-body{padding:16px;}
+label{display:block;font-size:.74rem;font-weight:500;color:var(--light);text-transform:uppercase;letter-spacing:.8px;margin-bottom:5px;}
+input,select{width:100%;padding:10px 12px;border:1.5px solid #ddd;border-radius:var(--radius);font-size:.92rem;font-family:'Noto Sans',sans-serif;color:var(--dark);background:#fafafa;transition:border .2s,box-shadow .2s;-webkit-appearance:none;appearance:none;}
+input[type="date"]{-webkit-appearance:auto;appearance:auto;}
+input:focus,select:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 3px rgba(192,57,43,.12);background:white;}
+.select-wrap{position:relative;}
+.select-wrap::after{content:'▾';position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--brown);pointer-events:none;}
+.select-wrap select{padding-right:30px;}
+.field{margin-bottom:14px;}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.date-field input[type="date"]{border-color:#b8860b;background:#fffdf0;font-weight:500;}
+.date-field label{color:#8a6200;}
+.btn{display:block;width:100%;padding:13px;border:none;border-radius:var(--radius);font-family:'Rajdhani',sans-serif;font-size:1.05rem;font-weight:700;letter-spacing:1px;cursor:pointer;transition:all .18s;}
+.btn-primary{background:var(--red);color:white;}
+.btn-primary:hover{background:var(--darkred);transform:translateY(-1px);}
+.btn-pdf{background:var(--blue);color:white;margin-top:6px;}
+.btn-pdf:hover{background:#154360;transform:translateY(-1px);}
+.btn-clear{background:transparent;border:1.5px solid #ccc;color:var(--light);font-size:.85rem;padding:9px;margin-top:8px;}
+.btn-clear:hover{border-color:var(--red);color:var(--red);}
+.article-wrap{position:relative;}
+.article-wrap input{padding-right:36px;}
+.art-indicator{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:1.1rem;line-height:1;pointer-events:none;opacity:0;transition:opacity .2s;}
+.art-indicator.show{opacity:1;}
+.art-msg{font-size:.72rem;margin-top:4px;font-weight:500;min-height:16px;}
+.art-msg.ok{color:var(--green);}
+.art-msg.err{color:var(--red);}
+.art-msg.warn{color:var(--orange);}
+input.art-valid{border-color:var(--green)!important;}
+input.art-invalid{border-color:var(--red)!important;}
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px;}
+.stat-box{background:white;border-radius:var(--radius);padding:12px 10px;text-align:center;box-shadow:var(--shadow);border-top:3px solid var(--tan);}
+.stat-box.delivered{border-top-color:var(--green);}
+.stat-box.pending{border-top-color:var(--orange);}
+.stat-box.total{border-top-color:var(--blue);}
+.stat-num{font-family:'Rajdhani',sans-serif;font-size:1.7rem;font-weight:700;line-height:1;}
+.stat-box.delivered .stat-num{color:var(--green);}
+.stat-box.pending .stat-num{color:var(--orange);}
+.stat-box.total .stat-num{color:var(--blue);}
+.stat-label{font-size:.68rem;color:var(--light);margin-top:3px;text-transform:uppercase;letter-spacing:.6px;}
+.filter-panel{background:white;border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:12px;overflow:hidden;}
+.filter-toggle{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;cursor:pointer;background:var(--cream);border-bottom:2px solid var(--tan);}
+.filter-toggle span{font-family:'Rajdhani',sans-serif;font-size:.9rem;font-weight:700;color:var(--brown);}
+.filter-toggle .arrow{transition:transform .25s;font-size:.8rem;color:var(--brown);}
+.filter-toggle.open .arrow{transform:rotate(180deg);}
+.filter-body{display:none;padding:12px 14px;}
+.filter-body.open{display:block;}
+.filter-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;}
+.filter-row .field{margin-bottom:0;}
+.filter-actions{display:flex;gap:8px;margin-top:4px;}
+.btn-filter-apply{flex:1;padding:9px;background:var(--red);color:white;border:none;border-radius:var(--radius);font-family:'Rajdhani',sans-serif;font-size:.9rem;font-weight:700;cursor:pointer;}
+.btn-filter-apply:hover{background:var(--darkred);}
+.btn-filter-clear{padding:9px 14px;background:transparent;border:1.5px solid #ccc;color:var(--light);border-radius:var(--radius);font-family:'Rajdhani',sans-serif;font-size:.9rem;font-weight:600;cursor:pointer;}
+.btn-filter-clear:hover{border-color:var(--red);color:var(--red);}
+.active-filters{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;}
+.filter-chip{background:#fdebd0;color:var(--orange);padding:3px 10px;border-radius:99px;font-size:.7rem;font-weight:600;}
+.search-bar{display:flex;gap:8px;margin-bottom:10px;}
+.search-bar input{flex:1;}
+.record-list{display:flex;flex-direction:column;gap:10px;}
+.record-card{background:white;border-radius:var(--radius);box-shadow:0 1px 6px rgba(0,0,0,.08);overflow:hidden;transition:box-shadow .2s;}
+.record-card:hover{box-shadow:0 4px 16px rgba(0,0,0,.13);}
+.record-top{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid #f0f0f0;}
+.article-no{font-family:'Rajdhani',sans-serif;font-size:1rem;font-weight:700;color:var(--brown);letter-spacing:.5px;}
+.badge{padding:3px 10px;border-radius:99px;font-size:.7rem;font-weight:600;letter-spacing:.5px;text-transform:uppercase;}
+.badge-delivered{background:#d5f5e3;color:#1e8449;}
+.badge-pending{background:#fdebd0;color:#d35400;}
+.badge-returned{background:#ebdef0;color:#7d3c98;}
+.badge-attempted{background:#d6eaf8;color:#1a5276;}
+.record-body{padding:10px 14px;display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;}
+.rec-field label{font-size:.64rem;color:var(--light);text-transform:uppercase;letter-spacing:.6px;margin-bottom:1px;}
+.rec-field p{font-size:.88rem;color:var(--dark);font-weight:500;}
+.record-actions{padding:8px 14px;display:flex;gap:6px;flex-wrap:wrap;border-top:1px solid #f0f0f0;background:#fafafa;}
+.btn-sm{padding:5px 11px;border:none;border-radius:4px;font-size:.75rem;font-weight:600;cursor:pointer;font-family:'Rajdhani',sans-serif;transition:all .15s;}
+.btn-delete{background:#fadbd8;color:var(--red);}
+.btn-delete:hover{background:var(--red);color:white;}
+.btn-status{background:#d5f5e3;color:var(--green);}
+.btn-status:hover{background:var(--green);color:white;}
+.btn-edit{background:#d6eaf8;color:var(--blue);}
+.btn-edit:hover{background:var(--blue);color:white;}
+.date-line{font-size:.66rem;color:var(--light);padding:4px 14px 8px;}
+.section-title{font-family:'Rajdhani',sans-serif;font-size:.82rem;color:var(--light);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;}
+.empty-state{text-align:center;padding:40px 20px;color:var(--light);}
+.empty-state svg{width:56px;height:56px;opacity:.25;margin-bottom:12px;}
+/* sort indicator in records */
+.sort-badge{display:inline-block;background:#fdf6ec;border:1px solid var(--tan);border-radius:4px;padding:3px 9px;font-size:.7rem;color:var(--brown);font-weight:600;margin-bottom:10px;}
+/* quick date buttons */
+.quick-btn{padding:5px 10px;border:1.5px solid var(--red);background:white;border-radius:4px;font-size:.75rem;font-weight:600;color:var(--red);cursor:pointer;font-family:'Rajdhani',sans-serif;transition:all .15s;}
+.quick-btn:hover{background:var(--red);color:white;}
+.quick-btn.clear{border-color:#aaa;color:#888;}
+.quick-btn.clear:hover{border-color:var(--red);color:var(--red);}
+/* pdf section box */
+.pdf-section{background:#f8f4ee;border-radius:6px;padding:12px;margin-bottom:12px;border:1px solid #e8d5b0;}
+.pdf-section-title{font-family:'Rajdhani',sans-serif;font-size:.82rem;font-weight:700;color:var(--brown);text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px;}
+/* modal */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:500;align-items:center;justify-content:center;padding:16px;}
+.modal-overlay.open{display:flex;}
+.modal{background:white;border-radius:10px;width:100%;max-width:480px;max-height:90vh;overflow-y:auto;box-shadow:0 8px 40px rgba(0,0,0,.3);}
+.modal-header{background:var(--blue);color:white;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10;}
+.modal-header h3{font-family:'Rajdhani',sans-serif;font-size:1.1rem;font-weight:700;letter-spacing:.5px;}
+.modal-close{background:rgba(255,255,255,.2);border:none;color:white;width:30px;height:30px;border-radius:50%;font-size:1.1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .2s;}
+.modal-close:hover{background:rgba(255,255,255,.35);}
+.modal-body{padding:18px;}
+.modal-footer{padding:14px 18px;border-top:1px solid #eee;display:flex;gap:10px;}
+.btn-save{flex:1;padding:11px;background:var(--blue);color:white;border:none;border-radius:var(--radius);font-family:'Rajdhani',sans-serif;font-size:1rem;font-weight:700;cursor:pointer;letter-spacing:.5px;}
+.btn-save:hover{background:#154360;}
+.btn-cancel{padding:11px 18px;background:transparent;border:1.5px solid #ccc;color:var(--light);border-radius:var(--radius);font-family:'Rajdhani',sans-serif;font-size:1rem;font-weight:600;cursor:pointer;}
+.btn-cancel:hover{border-color:var(--red);color:var(--red);}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--dark);color:white;padding:10px 20px;border-radius:99px;font-size:.85rem;font-weight:500;box-shadow:0 4px 20px rgba(0,0,0,.3);z-index:999;transition:transform .3s ease;white-space:nowrap;}
+.toast.show{transform:translateX(-50%) translateY(0);}
+</style>
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <div class="post-logo">
+      <svg viewBox="0 0 24 24" fill="none">
+        <rect x="2" y="6" width="20" height="14" rx="2" fill="#c0392b"/>
+        <path d="M2 8l10 7 10-7" stroke="white" stroke-width="1.8" fill="none"/>
+      </svg>
+    </div>
+    <div class="header-text">
+      <h1>KUKUDABAHALI BO</h1>
+      <p>Delivery Register · Rairakhol, Sambalpur</p>
+    </div>
+  </div>
+  <div class="tabs">
+    <div class="tab active" id="tab-add"     onclick="switchTab('add')">+ Add</div>
+    <div class="tab"        id="tab-records" onclick="switchTab('records')">Records &amp; Export</div>
+    <div class="tab"        id="tab-backup"  onclick="switchTab('backup')">Backup</div>
+  </div>
+</header>
+<main>
+
+<!-- ADD TAB -->
+<div id="view-add">
+  <div class="card" style="margin-top:4px">
+    <div class="card-header"><span>&#x1F4EC;</span><h2>New Delivery Entry</h2></div>
+    <div class="card-body">
+      <div class="field">
+        <label>Article Number *</label>
+        <div class="article-wrap">
+          <input type="text" id="articleNo" placeholder="e.g. RL123456789IN" autocapitalize="characters" oninput="validateArticle(this,'artMsg','artInd',null)"/>
+          <span class="art-indicator" id="artInd"></span>
+        </div>
+        <div class="art-msg" id="artMsg"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label>Recipient Name *</label><input type="text" id="recipientName" placeholder="Full name"/></div>
+        <div class="field"><label>Mobile Number</label><input type="tel" id="mobile" placeholder="10-digit" maxlength="10" inputmode="numeric"/></div>
+      </div>
+      <div class="field">
+        <label>Village Name *</label>
+        <div class="select-wrap">
+          <select id="village">
+            <option value="">-- Select Village --</option>
+            <option>Kukudabahali</option><option>San-nuapada</option><option>Bad-kasibahal</option>
+            <option>Kankanpada</option><option>Jhinkidadar</option><option>Kardapal</option>
+            <option>Kolhamalia</option><option>Sishuparna</option><option>Khajurijharan</option>
+            <option>Patakhaman</option>
+          </select>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field date-field"><label>Date Received *</label><input type="date" id="dateReceived"/></div>
+        <div class="field">
+          <label>Delivery Status *</label>
+          <div class="select-wrap">
+            <select id="status">
+              <option value="">-- Select --</option>
+              <option value="Delivered">Delivered</option>
+              <option value="Pending">Pending</option>
+              <option value="Attempted">Attempted</option>
+              <option value="Returned">Returned</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="field"><label>Remarks (Optional)</label><input type="text" id="remarks" placeholder="e.g. Handed to neighbour..."/></div>
+      <button class="btn btn-primary" onclick="addEntry()">SAVE ENTRY</button>
+      <button class="btn btn-clear"   onclick="clearForm()">Clear Form</button>
+    </div>
+  </div>
+</div>
+
+<!-- RECORDS & EXPORT TAB (merged) -->
+<div id="view-records" style="display:none">
+
+  <!-- STATS -->
+  <div class="stats-row">
+    <div class="stat-box total">    <div class="stat-num" id="stat-total">0</div>    <div class="stat-label">Total</div></div>
+    <div class="stat-box delivered"><div class="stat-num" id="stat-delivered">0</div><div class="stat-label">Delivered</div></div>
+    <div class="stat-box pending">  <div class="stat-num" id="stat-pending">0</div>  <div class="stat-label">Pending</div></div>
+  </div>
+
+  <!-- UNIFIED FILTER & SORT CARD -->
+  <div class="card">
+    <div class="card-header" style="cursor:pointer" onclick="toggleFilter()">
+      <span>&#x1F50D;</span>
+      <h2 style="flex:1">Filter, Sort &amp; Export</h2>
+      <span id="filterArrow" style="font-size:.8rem;color:var(--brown);transition:transform .25s">&#x25BC;</span>
+    </div>
+    <div id="filterBody" style="display:none">
+      <div class="card-body" style="padding-bottom:8px">
+
+        <!-- DATE FILTER -->
+        <div class="pdf-section-title" style="margin-bottom:8px">&#x1F4C5; Date Filter</div>
+        <div class="row2" style="margin-bottom:8px">
+          <div class="field date-field" style="margin-bottom:0"><label>From Date</label><input type="date" id="recFilterFrom" oninput="applyFilter()"/></div>
+          <div class="field date-field" style="margin-bottom:0"><label>To Date</label><input type="date" id="recFilterTo" oninput="applyFilter()"/></div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px">
+          <button class="quick-btn" onclick="setQuickDate('today')">Today</button>
+          <button class="quick-btn" onclick="setQuickDate('week')">This Week</button>
+          <button class="quick-btn" onclick="setQuickDate('month')">This Month</button>
+          <button class="quick-btn clear" onclick="setQuickDate('clear')">Clear Dates</button>
+        </div>
+
+        <!-- STATUS + VILLAGE FILTER -->
+        <div class="pdf-section-title" style="margin-bottom:8px">&#x1F3F7; Filter By</div>
+        <div class="row2" style="margin-bottom:14px">
+          <div class="field" style="margin-bottom:0">
+            <label>Status</label>
+            <div class="select-wrap">
+              <select id="recFilterStatus" onchange="applyFilter()">
+                <option value="">All Statuses</option>
+                <option value="Delivered">Delivered</option><option value="Pending">Pending</option>
+                <option value="Attempted">Attempted</option><option value="Returned">Returned</option>
+              </select>
+            </div>
+          </div>
+          <div class="field" style="margin-bottom:0">
+            <label>Village</label>
+            <div class="select-wrap">
+              <select id="recFilterVillage" onchange="applyFilter()">
+                <option value="">All Villages</option>
+                <option>Kukudabahali</option><option>San-nuapada</option><option>Bad-kasibahal</option>
+                <option>Kankanpada</option><option>Jhinkidadar</option><option>Kardapal</option>
+                <option>Kolhamalia</option><option>Sishuparna</option><option>Khajurijharan</option>
+                <option>Patakhaman</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- SORT PRIORITY -->
+        <div class="pdf-section-title" style="margin-bottom:8px">&#x1F4CA; Sort Priority</div>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+          <div style="background:var(--red);color:white;font-family:Rajdhani,sans-serif;font-weight:700;font-size:.82rem;padding:5px 9px;border-radius:6px;white-space:nowrap;min-width:72px;text-align:center">Priority 1</div>
+          <div class="select-wrap" style="flex:1">
+            <select id="pdfPriority1" onchange="syncPriority();applyFilter()">
+              <option value="date">Date Received</option>
+              <option value="village">Village Name</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
+          <div style="background:#1a5276;color:white;font-family:Rajdhani,sans-serif;font-weight:700;font-size:.82rem;padding:5px 9px;border-radius:6px;white-space:nowrap;min-width:72px;text-align:center">Priority 2</div>
+          <div style="flex:1;padding:10px 12px;border:1.5px solid #eee;border-radius:var(--radius);background:#f5f5f5;font-size:.88rem;color:#aaa" id="priority2Label">Village Name</div>
+        </div>
+        <div id="sortPreview" style="background:#fdf6ec;border:1px solid var(--tan);border-radius:6px;padding:7px 12px;font-size:.76rem;color:var(--brown);margin-bottom:14px"></div>
+
+        <!-- PDF OPTIONS -->
+        <div class="pdf-section-title" style="margin-bottom:8px">&#x1F4C4; PDF Options</div>
+        <div class="field" style="margin-bottom:10px"><label>Report Title</label><input type="text" id="pdfTitle" value="Daily Delivery Register"/></div>
+        <div class="field" style="margin-bottom:10px"><label>Postmaster Name</label><input type="text" id="postmasterName" placeholder="Your full name"/></div>
+        <div class="row2" style="margin-bottom:0">
+          <div class="field" style="margin-bottom:0">
+            <label>Filter by Status (PDF only)</label>
+            <div class="select-wrap">
+              <select id="pdfStatus">
+                <option value="">All Statuses</option>
+                <option value="Delivered">Delivered</option><option value="Pending">Pending</option>
+                <option value="Attempted">Attempted</option><option value="Returned">Returned</option>
+              </select>
+            </div>
+          </div>
+          <div class="field" style="margin-bottom:0">
+            <label>Filter by Village (PDF only)</label>
+            <div class="select-wrap">
+              <select id="pdfVillage">
+                <option value="">All Villages</option>
+                <option>Kukudabahali</option><option>San-nuapada</option><option>Bad-kasibahal</option>
+                <option>Kankanpada</option><option>Jhinkidadar</option><option>Kardapal</option>
+                <option>Kolhamalia</option><option>Sishuparna</option><option>Khajurijharan</option>
+                <option>Patakhaman</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- EXPORT PDF BUTTON — sticky at bottom of filter panel -->
+      <div style="padding:12px 16px;border-top:2px solid var(--tan);background:var(--cream)">
+        <button class="btn btn-pdf" style="margin-top:0" onclick="generatePDF()">&#x2B07; EXPORT PDF</button>
+        <div style="margin-top:8px;font-size:.72rem;color:#888;text-align:center">
+          Columns: Date &#8594; Article No. &#8594; Village &#8594; Recipient &#8594; Signature
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ACTIVE FILTER CHIPS -->
+  <div class="active-filters" id="activeFilterChips"></div>
+
+  <!-- SEARCH -->
+  <div class="search-bar">
+    <input type="text" id="searchInput" placeholder="Search name, village, article..." oninput="renderRecords()"/>
+  </div>
+
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+    <div class="section-title" style="margin-bottom:0" id="records-count">0 records</div>
+    <div class="sort-badge" id="sortBadge">Date first, Village A-Z</div>
+  </div>
+
+  <!-- RECORD LIST -->
+  <div class="record-list" id="record-list">
+    <div class="empty-state">
+      <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="14" rx="2" stroke="#888" stroke-width="1.5"/><path d="M3 9h18" stroke="#888" stroke-width="1.5"/></svg>
+      <p>No entries yet. Go to Add to start.</p>
+    </div>
+  </div>
+
+  <!-- SUMMARY -->
+  <div class="card" style="margin-top:6px">
+    <div class="card-header"><span>&#x1F4CA;</span><h2>Summary</h2></div>
+    <div class="card-body" id="pdf-summary-body">Loading...</div>
+  </div>
+
+</div>
+
+<!-- BACKUP TAB -->
+<div id="view-backup" style="display:none">
+  <div class="card" style="margin-top:4px">
+    <div class="card-header"><span>&#x1F4E4;</span><h2>Backup Records</h2></div>
+    <div class="card-body">
+      <p style="font-size:.88rem;color:#555;line-height:1.6;margin-bottom:14px">Save all your records as a .json backup file. Do this before installing any app update.</p>
+      <div id="backupInfo" style="background:#f0f9f0;border:1.5px solid #a9dfbf;border-radius:6px;padding:12px;margin-bottom:14px;font-size:.85rem;color:#1e8449"></div>
+      <button class="btn btn-primary" style="background:#1e8449" onclick="backupData()">SAVE BACKUP FILE</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header"><span>&#x1F4E5;</span><h2>Restore Records</h2></div>
+    <div class="card-body">
+      <p style="font-size:.88rem;color:#555;line-height:1.6;margin-bottom:14px">Pick a previously saved .json backup file. Records will be merged (no duplicates lost).</p>
+      <label for="restoreFile" style="display:block;width:100%;padding:13px;background:#1a5276;color:white;border-radius:6px;text-align:center;font-family:Rajdhani,sans-serif;font-size:1.05rem;font-weight:700;letter-spacing:1px;cursor:pointer;margin-bottom:8px">
+        CHOOSE BACKUP FILE
+      </label>
+      <input type="file" id="restoreFile" accept=".json" style="display:none" onchange="restoreData(this)"/>
+      <div id="restoreMsg" style="font-size:.85rem;margin-top:8px;min-height:20px"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header"><span>&#x1F552;</span><h2>Backup History</h2></div>
+    <div class="card-body" id="backupHistory"><p style="font-size:.85rem;color:#888">No backup taken yet.</p></div>
+  </div>
+</div>
+
+<!-- CONFIRM DELETE MODAL -->
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal" style="max-width:340px">
+    <div class="modal-header" style="background:#c0392b">
+      <h3>Confirm Delete</h3>
+      <button class="modal-close" onclick="closeConfirmModal()">x</button>
+    </div>
+    <div class="modal-body" style="padding:20px">
+      <p id="confirmMsg" style="font-size:.95rem;line-height:1.5;color:#333"></p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeConfirmModal()">Cancel</button>
+      <button class="btn-save" style="background:#c0392b" onclick="confirmDelete()">Yes, Delete</button>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<!-- EDIT MODAL -->
+<div class="modal-overlay" id="editModal">
+  <div class="modal">
+    <div class="modal-header"><h3>Edit Entry</h3><button class="modal-close" onclick="closeEditModal()">x</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="editId"/>
+      <div class="field">
+        <label>Article Number *</label>
+        <div class="article-wrap">
+          <input type="text" id="editArticleNo" placeholder="e.g. RL123456789IN" autocapitalize="characters" oninput="validateArticle(this,'editArtMsg','editArtInd',getEditId())"/>
+          <span class="art-indicator" id="editArtInd"></span>
+        </div>
+        <div class="art-msg" id="editArtMsg"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label>Recipient Name *</label><input type="text" id="editRecipientName" placeholder="Full name"/></div>
+        <div class="field"><label>Mobile Number</label><input type="tel" id="editMobile" placeholder="10-digit" maxlength="10" inputmode="numeric"/></div>
+      </div>
+      <div class="field">
+        <label>Village Name *</label>
+        <div class="select-wrap">
+          <select id="editVillage">
+            <option value="">-- Select Village --</option>
+            <option>Kukudabahali</option><option>San-nuapada</option><option>Bad-kasibahal</option>
+            <option>Kankanpada</option><option>Jhinkidadar</option><option>Kardapal</option>
+            <option>Kolhamalia</option><option>Sishuparna</option><option>Khajurijharan</option>
+            <option>Patakhaman</option>
+          </select>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field date-field"><label>Date Received *</label><input type="date" id="editDateReceived"/></div>
+        <div class="field">
+          <label>Delivery Status *</label>
+          <div class="select-wrap">
+            <select id="editStatus">
+              <option value="">-- Select --</option>
+              <option value="Delivered">Delivered</option><option value="Pending">Pending</option>
+              <option value="Attempted">Attempted</option><option value="Returned">Returned</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="field"><label>Remarks (Optional)</label><input type="text" id="editRemarks" placeholder="e.g. Handed to neighbour..."/></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeEditModal()">Cancel</button>
+      <button class="btn-save" onclick="saveEdit()">SAVE CHANGES</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* DATA */
+const STORAGE_KEY = 'bpo_delivery_master';
+const OLD_KEYS = ['bpo_delivery_entries','bpo_delivery_entries_v2','bpo_delivery_v3','bpo_delivery_v4'];
+function loadAndMigrate() {
+  const master = localStorage.getItem(STORAGE_KEY);
+  if (master) return JSON.parse(master);
+  for (const k of OLD_KEYS) {
+    const old = localStorage.getItem(k);
+    if (old) {
+      const data = JSON.parse(old);
+      if (Array.isArray(data) && data.length > 0) { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); return data; }
+    }
+  }
+  return [];
+}
+let entries = loadAndMigrate();
+const ART_REGEX = /^[A-Z]{2}\d{8,9}[A-Z]{2}$/;
+
+/* SAVE — always sort: date ASC then village A-Z */
+function save() {
+  entries.sort((a,b) => {
+    if (a.dateReceived < b.dateReceived) return -1;
+    if (a.dateReceived > b.dateReceived) return  1;
+    return a.village.localeCompare(b.village);
+  });
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('dateReceived').value = new Date().toISOString().split('T')[0];
+});
+
+function todayStr() { return new Date().toISOString().split('T')[0]; }
+
+function showToast(msg, dur=2200) {
+  const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),dur);
+}
+
+/* TABS */
+function switchTab(tab) {
+  ['add','records','backup'].forEach(t=>{
+    document.getElementById('view-'+t).style.display=t===tab?'block':'none';
+    document.getElementById('tab-'+t).classList.toggle('active',t===tab);
+  });
+  if(tab==='records'){updateStats();renderRecords();renderPDFSummary();syncPriority();}
+  if(tab==='backup') renderBackupInfo();
+}
+
+/* ARTICLE VALIDATION */
+function validateArticle(inputEl, msgId, indId, excludeId) {
+  const raw=inputEl.value.trim().toUpperCase(); inputEl.value=raw;
+  const msgEl=document.getElementById(msgId); const indEl=document.getElementById(indId);
+  if(!raw){inputEl.classList.remove('art-valid','art-invalid');indEl.textContent='';indEl.classList.remove('show');msgEl.textContent='';msgEl.className='art-msg';return;}
+  const fmtOk=ART_REGEX.test(raw);
+  const isDup=entries.some(e=>e.articleNo===raw&&e.id!==excludeId);
+  if(!fmtOk){
+    inputEl.classList.remove('art-valid');inputEl.classList.add('art-invalid');
+    indEl.textContent='X';indEl.classList.add('show');
+    msgEl.textContent='Invalid format. Use: 2 letters + 8-9 digits + 2 letters (e.g. RL123456789IN)';
+    msgEl.className='art-msg err';
+  } else if(isDup){
+    inputEl.classList.remove('art-valid');inputEl.classList.add('art-invalid');
+    indEl.textContent='!';indEl.classList.add('show');
+    msgEl.textContent='This article number is already recorded in the register.';
+    msgEl.className='art-msg warn';
+  } else {
+    inputEl.classList.remove('art-invalid');inputEl.classList.add('art-valid');
+    indEl.textContent='OK';indEl.classList.add('show');
+    msgEl.textContent='Valid article number.';msgEl.className='art-msg ok';
+  }
+}
+function getEditId(){const v=document.getElementById('editId').value;return v?parseInt(v):null;}
+
+/* CLEAR FORM */
+function clearForm(){
+  ['articleNo','recipientName','mobile','village','status','remarks'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('dateReceived').value=todayStr();
+  const inp=document.getElementById('articleNo');
+  inp.classList.remove('art-valid','art-invalid');
+  document.getElementById('artInd').textContent='';document.getElementById('artInd').classList.remove('show');
+  document.getElementById('artMsg').textContent='';document.getElementById('artMsg').className='art-msg';
+}
+
+/* ADD ENTRY */
+function addEntry(){
+  const articleNo    =document.getElementById('articleNo').value.trim().toUpperCase();
+  const recipientName=document.getElementById('recipientName').value.trim();
+  const mobile       =document.getElementById('mobile').value.trim();
+  const village      =document.getElementById('village').value;
+  const dateReceived =document.getElementById('dateReceived').value;
+  const status       =document.getElementById('status').value;
+  const remarks      =document.getElementById('remarks').value.trim();
+  if(!articleNo){showToast('Article number is required');return;}
+  if(!ART_REGEX.test(articleNo)){showToast('Article number format is invalid');return;}
+  if(entries.find(e=>e.articleNo===articleNo)){showToast('Article number already exists!');return;}
+  if(!recipientName){showToast('Recipient name is required');return;}
+  if(!village){showToast('Please select a village');return;}
+  if(!dateReceived){showToast('Please pick the date received');return;}
+  if(!status){showToast('Please select delivery status');return;}
+  entries.push({id:Date.now(),articleNo,recipientName,mobile,village,dateReceived,status,remarks,enteredAt:new Date().toISOString()});
+  save();clearForm();showToast('Entry saved!');
+}
+
+/* STATS */
+function updateStats(){
+  document.getElementById('stat-total').textContent    =entries.length;
+  document.getElementById('stat-delivered').textContent=entries.filter(e=>e.status==='Delivered').length;
+  document.getElementById('stat-pending').textContent  =entries.filter(e=>e.status==='Pending').length;
+}
+
+/* FILTER */
+let activeFilters={from:'',to:'',status:'',village:''};
+function toggleFilter(){
+  const body=document.getElementById('filterBody');
+  const arrow=document.getElementById('filterArrow');
+  const isOpen=body.style.display==='block';
+  body.style.display=isOpen?'none':'block';
+  arrow.style.transform=isOpen?'':'rotate(180deg)';
+}
+function applyFilter(){
+  activeFilters.from   =document.getElementById('recFilterFrom').value;
+  activeFilters.to     =document.getElementById('recFilterTo').value;
+  activeFilters.status =document.getElementById('recFilterStatus').value;
+  activeFilters.village=document.getElementById('recFilterVillage').value;
+  renderFilterChips();renderRecords();renderPDFSummary();
+}
+function clearFilter(){
+  ['recFilterFrom','recFilterTo','recFilterStatus','recFilterVillage'].forEach(id=>document.getElementById(id).value='');
+  activeFilters={from:'',to:'',status:'',village:''};renderFilterChips();renderRecords();renderPDFSummary();
+}
+function renderFilterChips(){
+  const el=document.getElementById('activeFilterChips');const chips=[];
+  if(activeFilters.from)   chips.push('From: '+fmtDate(activeFilters.from));
+  if(activeFilters.to)     chips.push('To: '+fmtDate(activeFilters.to));
+  if(activeFilters.status) chips.push('Status: '+activeFilters.status);
+  if(activeFilters.village)chips.push('Village: '+activeFilters.village);
+  el.innerHTML=chips.map(c=>'<span class="filter-chip">'+c+'</span>').join('');
+}
+
+/* FORMAT DATE */
+const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function fmtDate(d){
+  if(!d)return '--';
+  const [y,m,day]=d.split('-');return day+' '+MONTHS[+m-1]+' '+y;
+}
+
+/* BADGE */
+const badgeClass=s=>({'Delivered':'badge-delivered','Pending':'badge-pending','Returned':'badge-returned','Attempted':'badge-attempted'}[s]||'badge-pending');
+
+/* RENDER RECORDS — entries already sorted by save() */
+function renderRecords(){
+  const q=(document.getElementById('searchInput').value||'').toLowerCase();
+  const list=document.getElementById('record-list');
+  let filtered=[...entries];
+  if(activeFilters.from)   filtered=filtered.filter(e=>e.dateReceived>=activeFilters.from);
+  if(activeFilters.to)     filtered=filtered.filter(e=>e.dateReceived<=activeFilters.to);
+  if(activeFilters.status) filtered=filtered.filter(e=>e.status===activeFilters.status);
+  if(activeFilters.village)filtered=filtered.filter(e=>e.village===activeFilters.village);
+  if(q) filtered=filtered.filter(e=>e.articleNo.toLowerCase().includes(q)||e.recipientName.toLowerCase().includes(q)||e.village.toLowerCase().includes(q)||(e.mobile||'').includes(q));
+  document.getElementById('records-count').textContent=filtered.length+' record'+(filtered.length!==1?'s':'');
+  if(!filtered.length){
+    list.innerHTML='<div class="empty-state"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="14" rx="2" stroke="#888" stroke-width="1.5"/><path d="M3 9h18" stroke="#888" stroke-width="1.5"/></svg><p>No records match.</p></div>';return;
+  }
+  list.innerHTML=filtered.map(e=>`
+    <div class="record-card">
+      <div class="record-top"><span class="article-no">${e.articleNo}</span><span class="badge ${badgeClass(e.status)}">${e.status}</span></div>
+      <div class="record-body">
+        <div class="rec-field"><label>Date Received</label><p>${fmtDate(e.dateReceived)}</p></div>
+        <div class="rec-field"><label>Village</label><p>${e.village}</p></div>
+        <div class="rec-field"><label>Recipient</label><p>${e.recipientName}</p></div>
+        <div class="rec-field"><label>Mobile</label><p>${e.mobile||'--'}</p></div>
+        <div class="rec-field" style="grid-column:1/-1"><label>Remarks</label><p>${e.remarks||'--'}</p></div>
+      </div>
+      <div class="date-line">Entered: ${new Date(e.enteredAt).toLocaleString('en-IN')}</div>
+      <div class="record-actions">
+        <button class="btn-sm btn-edit"   onclick="openEditModal(${e.id})">Edit</button>
+        <button class="btn-sm btn-status" onclick="toggleStatus(${e.id})">Change Status</button>
+        <button class="btn-sm btn-delete" onclick="deleteEntry(${e.id})">Delete</button>
+      </div>
+    </div>`).join('');
+}
+
+/* DELETE */
+let pendingDeleteId=null;
+function deleteEntry(id){
+  pendingDeleteId=id;
+  const e=entries.find(e=>e.id===id);if(!e)return;
+  document.getElementById('confirmMsg').textContent='Delete article '+e.articleNo+' ('+e.recipientName+')? This cannot be undone.';
+  document.getElementById('confirmModal').classList.add('open');document.body.style.overflow='hidden';
+}
+function confirmDelete(){
+  if(pendingDeleteId===null)return;
+  entries=entries.filter(e=>e.id!==pendingDeleteId);pendingDeleteId=null;
+  closeConfirmModal();save();updateStats();renderRecords();showToast('Entry deleted');
+}
+function closeConfirmModal(){
+  pendingDeleteId=null;document.getElementById('confirmModal').classList.remove('open');document.body.style.overflow='';
+}
+document.getElementById('confirmModal').addEventListener('click',function(ev){if(ev.target===this)closeConfirmModal();});
+
+/* TOGGLE STATUS */
+function toggleStatus(id){
+  const e=entries.find(e=>e.id===id);if(!e)return;
+  const c=['Pending','Attempted','Delivered','Returned'];
+  e.status=c[(c.indexOf(e.status)+1)%c.length];
+  save();updateStats();renderRecords();showToast('Status updated to '+e.status);
+}
+
+/* EDIT MODAL */
+function openEditModal(id){
+  const e=entries.find(e=>e.id===id);if(!e)return;
+  document.getElementById('editId').value          =id;
+  document.getElementById('editArticleNo').value   =e.articleNo;
+  document.getElementById('editRecipientName').value=e.recipientName;
+  document.getElementById('editMobile').value      =e.mobile||'';
+  document.getElementById('editVillage').value     =e.village;
+  document.getElementById('editDateReceived').value=e.dateReceived;
+  document.getElementById('editStatus').value      =e.status;
+  document.getElementById('editRemarks').value     =e.remarks||'';
+  validateArticle(document.getElementById('editArticleNo'),'editArtMsg','editArtInd',id);
+  document.getElementById('editModal').classList.add('open');document.body.style.overflow='hidden';
+}
+function closeEditModal(){document.getElementById('editModal').classList.remove('open');document.body.style.overflow='';}
+document.getElementById('editModal').addEventListener('click',function(ev){if(ev.target===this)closeEditModal();});
+function saveEdit(){
+  const id           =parseInt(document.getElementById('editId').value);
+  const articleNo    =document.getElementById('editArticleNo').value.trim().toUpperCase();
+  const recipientName=document.getElementById('editRecipientName').value.trim();
+  const mobile       =document.getElementById('editMobile').value.trim();
+  const village      =document.getElementById('editVillage').value;
+  const dateReceived =document.getElementById('editDateReceived').value;
+  const status       =document.getElementById('editStatus').value;
+  const remarks      =document.getElementById('editRemarks').value.trim();
+  if(!articleNo){showToast('Article number is required');return;}
+  if(!ART_REGEX.test(articleNo)){showToast('Article number format is invalid');return;}
+  if(entries.some(e=>e.articleNo===articleNo&&e.id!==id)){showToast('Article number used in another record!');return;}
+  if(!recipientName){showToast('Recipient name is required');return;}
+  if(!village){showToast('Please select a village');return;}
+  if(!dateReceived){showToast('Please pick date received');return;}
+  if(!status){showToast('Please select delivery status');return;}
+  const idx=entries.findIndex(e=>e.id===id);if(idx===-1)return;
+  entries[idx]={...entries[idx],articleNo,recipientName,mobile,village,dateReceived,status,remarks,editedAt:new Date().toISOString()};
+  save();closeEditModal();updateStats();renderRecords();showToast('Entry updated!');
+}
+
+/* PDF SUMMARY */
+function renderPDFSummary(){
+  syncPriority();
+  // Summary reflects currently filtered records
+  let d=[...entries];
+  if(activeFilters.from)   d=d.filter(e=>e.dateReceived>=activeFilters.from);
+  if(activeFilters.to)     d=d.filter(e=>e.dateReceived<=activeFilters.to);
+  if(activeFilters.status) d=d.filter(e=>e.status===activeFilters.status);
+  if(activeFilters.village)d=d.filter(e=>e.village===activeFilters.village);
+  const total=d.length;
+  const delivered=d.filter(e=>e.status==='Delivered').length;
+  const pending  =d.filter(e=>e.status==='Pending').length;
+  const returned =d.filter(e=>e.status==='Returned').length;
+  const el=document.getElementById('pdf-summary-body');
+  if(!el)return;
+  el.innerHTML=`
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      ${[['Showing',total,'#1a5276'],['Delivered',delivered,'#1e8449'],['Pending',pending,'#d35400'],['Returned',returned,'#7d3c98']].map(([l,v,c])=>`
+      <div style="padding:10px;background:#f8f9fa;border-radius:6px;text-align:center">
+        <div style="font-size:1.5rem;font-weight:700;color:${c};font-family:Rajdhani">${v}</div>
+        <div style="font-size:.72rem;color:#888;text-transform:uppercase">${l}</div>
+      </div>`).join('')}
+    </div>
+    <p style="margin-top:10px;font-size:.78rem;color:#888;text-align:center">Delivery rate: <strong style="color:#1e8449">${total?Math.round(delivered/total*100):0}%</strong>${total<entries.length?' &nbsp;&#x2022;&nbsp; <span style=color:#d35400>Filtered view ('+total+' of '+entries.length+')</span>':''}</p>`;
+}
+
+/* QUICK DATE */
+function setQuickDate(range){
+  const from=document.getElementById('recFilterFrom');const to=document.getElementById('recFilterTo');const now=new Date();
+  if(range==='clear'){from.value='';to.value='';applyFilter();return;}
+  if(range==='today'){const d=now.toISOString().split('T')[0];from.value=d;to.value=d;applyFilter();return;}
+  if(range==='week'){
+    const day=now.getDay();const mon=new Date(now);mon.setDate(now.getDate()-(day===0?6:day-1));
+    from.value=mon.toISOString().split('T')[0];to.value=now.toISOString().split('T')[0];applyFilter();return;
+  }
+  if(range==='month'){
+    from.value=new Date(now.getFullYear(),now.getMonth(),1).toISOString().split('T')[0];
+    to.value=now.toISOString().split('T')[0];applyFilter();
+  }
+}
+
+/* PDF GENERATION
+   Column order: Date Received | Article No | Village | Recipient Name | Signature
+   Default sort: Date ASC then Village A-Z
+   Grouping: by date, by village, or none
+*/
+function generatePDF(){
+  const {jsPDF}=window.jspdf;
+  const title      =document.getElementById('pdfTitle').value||'Delivery Register';
+  const pmName     =document.getElementById('postmasterName').value||'';
+  const fromDate   =document.getElementById('recFilterFrom').value;
+  const toDate     =document.getElementById('recFilterTo').value;
+  const statusFilt =document.getElementById('pdfStatus').value||document.getElementById('recFilterStatus').value;
+  const villageFilt=document.getElementById('pdfVillage').value||document.getElementById('recFilterVillage').value;
+  const p1 = document.getElementById('pdfPriority1').value; // 'date' or 'village'
+  const p2 = p1==='date' ? 'village' : 'date';
+  const groupBy = p1; // keep same variable name for rest of logic
+
+  let filtered=[...entries];
+  if(fromDate)    filtered=filtered.filter(e=>e.dateReceived>=fromDate);
+  if(toDate)      filtered=filtered.filter(e=>e.dateReceived<=toDate);
+  if(statusFilt)  filtered=filtered.filter(e=>e.status===statusFilt);
+  if(villageFilt) filtered=filtered.filter(e=>e.village===villageFilt);
+  if(!filtered.length){showToast('No records match the filters');return;}
+
+  // SORT LOGIC
+  // Priority = Date  → sort by date ASC, then village A-Z within each date
+  // Priority = Village → sort by village A-Z, then date ASC within each village
+  if(p1==='date'){
+    filtered.sort((a,b)=>{
+      if(a.dateReceived < b.dateReceived) return -1;
+      if(a.dateReceived > b.dateReceived) return  1;
+      return a.village.localeCompare(b.village);
+    });
+  } else {
+    filtered.sort((a,b)=>{
+      const v=a.village.localeCompare(b.village);
+      if(v!==0) return v;
+      if(a.dateReceived < b.dateReceived) return -1;
+      if(a.dateReceived > b.dateReceived) return  1;
+      return 0;
+    });
+  }
+
+  const doc=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
+  const PW=210;
+  const today=new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'long',year:'numeric'});
+
+  // Header
+  doc.setFillColor(192,57,43);doc.rect(0,0,PW,26,'F');
+  doc.setFillColor(255,255,255);doc.circle(14,13,7,'F');
+  doc.setFillColor(192,57,43);doc.rect(8.5,10,11,8,'F');
+  doc.setFillColor(255,255,255);doc.rect(8.5,10,11,4.5,'F');
+  doc.setTextColor(255,255,255);
+  doc.setFontSize(12);doc.setFont('helvetica','bold');doc.text('KUKUDABAHALI BO - INDIA POST',26,10);
+  doc.setFontSize(7);doc.setFont('helvetica','normal');doc.text('Rairakhol, Sambalpur, Odisha - 768106',26,16);
+  doc.setFontSize(9);doc.setFont('helvetica','bold');doc.text(title.toUpperCase(),26,23);
+  const delivCount=filtered.filter(e=>e.status==='Delivered').length;
+  doc.setFontSize(7);doc.setFont('helvetica','normal');
+  doc.text('Report: '+today,PW-12,10,{align:'right'});
+  doc.text('Total: '+filtered.length+' | Delivered: '+delivCount,PW-12,16,{align:'right'});
+
+  // Sub-bar
+  doc.setFillColor(248,240,227);doc.rect(0,26,PW,8,'F');
+  doc.setTextColor(100,60,20);doc.setFontSize(6);doc.setFont('helvetica','italic');
+  const fDesc=[
+    fromDate?'From: '+fmtDate(fromDate):'',toDate?'To: '+fmtDate(toDate):'',
+    statusFilt?'Status: '+statusFilt:'',villageFilt?'Village: '+villageFilt:'',
+    'Priority: '+(p1==='date'?'Date Received (village A-Z within date)':'Village Name (date shown per row)')
+  ].filter(Boolean).join('  |  ');
+  doc.text(fDesc,12,31.5);
+
+  // BUILD TABLE ROWS — no headers, just sorted data rows
+  const tableBody=[];
+  filtered.forEach(e=>{
+    tableBody.push([fmtDate(e.dateReceived),e.articleNo,e.village,e.recipientName,'']);
+  });
+
+  // Table — portrait A4, columns: Date | Article No | Village | Recipient | Signature
+  doc.autoTable({
+    startY:36,
+    head:[['Date Received','Article No.','Village','Recipient Name','Recipient Signature']],
+    body:tableBody,
+    theme:'grid',
+    headStyles:{fillColor:[146,43,33],textColor:255,fontSize:8,fontStyle:'bold',halign:'center',valign:'middle',minCellHeight:10},
+    bodyStyles:{fontSize:7.5,cellPadding:{top:2,right:2,bottom:2,left:3},textColor:[30,30,30],minCellHeight:16,valign:'middle'},
+    alternateRowStyles:{fillColor:[253,246,236]},
+    columnStyles:{
+      0:{cellWidth:32,halign:'center'},
+      1:{cellWidth:40,fontStyle:'bold'},
+      2:{cellWidth:32},
+      3:{cellWidth:46},
+      4:{cellWidth:36,halign:'center'}
+    },
+    didDrawCell:(data)=>{
+      if(data.section!=='body')return;
+      if(data.column.index===4&&data.cell.raw===''){
+        const m=2.5,bx=data.cell.x+m,by=data.cell.y+m,bw=data.cell.width-m*2,bh=data.cell.height-m*2;
+        doc.setDrawColor(140,140,140);doc.setLineWidth(0.3);doc.roundedRect(bx,by,bw,bh,1,1,'S');
+        doc.setDrawColor(200,200,200);doc.setLineWidth(0.2);doc.line(bx+3,by+bh-3.5,bx+bw-3,by+bh-3.5);
+        doc.setFontSize(4);doc.setTextColor(190,190,190);
+        doc.text('sign here',bx+bw/2,by+bh-1.2,{align:'center'});doc.setTextColor(30,30,30);
+      }
+    }
+  });
+
+  // Summary footer
+  let fy=doc.lastAutoTable.finalY+8;
+  if(fy>262){doc.addPage();fy=14;}
+  doc.setFillColor(248,240,227);doc.setDrawColor(192,57,43);doc.setLineWidth(0.4);
+  doc.roundedRect(12,fy,88,28,2,2,'FD');
+  doc.setTextColor(120,70,20);doc.setFontSize(8);doc.setFont('helvetica','bold');
+  doc.text('DELIVERY SUMMARY',56,fy+7,{align:'center'});
+  doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(40,40,40);
+  doc.text('Total Articles : '+filtered.length,16,fy+14);
+  doc.text('Delivered      : '+delivCount,16,fy+20);
+  doc.text('Pending : '+filtered.filter(e=>e.status==='Pending').length,62,fy+14);
+  doc.text('Returned: '+filtered.filter(e=>e.status==='Returned').length,62,fy+20);
+  doc.setFont('helvetica','bold');
+  doc.text('Delivery Rate  : '+(filtered.length?Math.round(delivCount/filtered.length*100):0)+'%',16,fy+26);
+
+  // Postmaster signature
+  doc.setTextColor(50,50,50);doc.setFontSize(7.5);doc.setFont('helvetica','normal');
+  doc.text('Postmaster / Branch In-Charge',159,fy+5,{align:'center'});
+  doc.setDrawColor(80,80,80);doc.setLineWidth(0.4);
+  doc.roundedRect(120,fy+8,78,18,1.5,1.5,'S');
+  doc.setDrawColor(190,190,190);doc.setLineWidth(0.25);
+  doc.line(124,fy+22,194,fy+22);
+  doc.setFontSize(5);doc.setTextColor(185,185,185);
+  doc.text('Signature & Seal',159,fy+25,{align:'center'});
+  if(pmName){doc.setFontSize(7.5);doc.setFont('helvetica','bold');doc.setTextColor(40,40,40);doc.text(pmName,159,fy+30,{align:'center'});}
+
+  // Page footer
+  const pc=doc.internal.getNumberOfPages();
+  for(let i=1;i<=pc;i++){
+    doc.setPage(i);
+    doc.setDrawColor(210,210,210);doc.setLineWidth(0.25);doc.line(12,287,PW-12,287);
+    doc.setFontSize(5.8);doc.setTextColor(160,160,160);doc.setFont('helvetica','normal');
+    doc.text('India Post | KUKUDABAHALI BO, Rairakhol, Sambalpur - 768106  Generated: '+today,12,291);
+    doc.text('Page '+i+' of '+pc,PW-12,291,{align:'right'});
+  }
+  doc.save(title.replace(/\s+/g,'_')+'_'+new Date().toISOString().slice(0,10)+'.pdf');
+  showToast('PDF downloaded!',3000);
+}
+
+/* SORT PRIORITY SYNC */
+function syncPriority() {
+  const p1el = document.getElementById('pdfPriority1');
+  if (!p1el) return;
+  const p1 = p1el.value;
+  const p2 = p1==='date'?'village':'date';
+  const p1Label = p1==='date'?'Date Received':'Village Name';
+  const p2Label = p2==='date'?'Date Received':'Village Name';
+  const lbl = document.getElementById('priority2Label');
+  if (lbl) lbl.textContent = p2Label;
+  const prev = document.getElementById('sortPreview');
+  if (prev) prev.innerHTML =
+    '<strong>Sequence:</strong> '+
+    '<span style="background:#c0392b;color:white;padding:1px 7px;border-radius:4px;font-size:.72rem;font-family:Rajdhani,sans-serif;font-weight:700">1: '+p1Label+'</span>'+
+    ' &#8594; '+
+    '<span style="background:#1a5276;color:white;padding:1px 7px;border-radius:4px;font-size:.72rem;font-family:Rajdhani,sans-serif;font-weight:700">2: '+p2Label+'</span>';
+  const badge = document.getElementById('sortBadge');
+  if (badge) badge.textContent = p1==='date'?'Date first, Village A-Z':'Village A-Z, Date order';
+}
+
+/* BACKUP & RESTORE */
+let lastBackupTime=null;
+function renderBackupInfo(){
+  const el=document.getElementById('backupInfo');
+  const lastDate=entries.length?entries.reduce((a,b)=>a.enteredAt>b.enteredAt?a:b).enteredAt:null;
+  el.innerHTML='<strong>Records in register: '+entries.length+'</strong><br/>'+(lastDate?'Most recent: '+new Date(lastDate).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}):'No entries yet.')+(lastBackupTime?'<br/><span style="color:#888">Last backup: '+lastBackupTime+'</span>':'');
+  const hist=document.getElementById('backupHistory');
+  const saved=localStorage.getItem('bpo_last_backup_time');
+  hist.innerHTML=saved?'<p style="font-size:.85rem;color:#555">Last backup: <strong>'+saved+'</strong></p><p style="font-size:.78rem;color:#888;margin-top:6px">Keep backup files in Google Drive or Downloads.</p>':'<p style="font-size:.85rem;color:#888">No backup record found. Please take a backup now.</p>';
+}
+function backupData(){
+  if(!entries.length){showToast('No records to backup');return;}
+  const payload={appVersion:'BPO-Register-v1',exportedAt:new Date().toISOString(),totalRecords:entries.length,records:entries};
+  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);const a=document.createElement('a');
+  a.href=url;a.download='BPO_Backup_'+new Date().toISOString().slice(0,10)+'.json';
+  document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url);
+  const ts=new Date().toLocaleString('en-IN');lastBackupTime=ts;localStorage.setItem('bpo_last_backup_time',ts);
+  renderBackupInfo();showToast('Backup saved to Downloads!',3000);
+}
+function restoreData(input){
+  const file=input.files[0];if(!file)return;
+  const msgEl=document.getElementById('restoreMsg');msgEl.style.color='#888';msgEl.textContent='Reading file...';
+  const reader=new FileReader();
+  reader.onload=function(ev){
+    try{
+      const parsed=JSON.parse(ev.target.result);
+      const incoming=Array.isArray(parsed)?parsed:(parsed.records||[]);
+      if(!incoming.length){msgEl.style.color='#c0392b';msgEl.textContent='Backup file is empty or invalid.';return;}
+      let added=0;
+      incoming.forEach(rec=>{if(!entries.find(e=>e.id===rec.id||e.articleNo===rec.articleNo)){entries.push(rec);added++;}});
+      save();updateStats();
+      msgEl.style.color='#1e8449';
+      msgEl.textContent='Restored! '+added+' new records added. '+(incoming.length-added)+' skipped (already existed).';
+      showToast('Restore complete: '+added+' records added',3000);renderBackupInfo();
+    }catch(err){msgEl.style.color='#c0392b';msgEl.textContent='Invalid backup file. Please choose a valid BPO backup .json file.';}
+    input.value='';
+  };
+  reader.readAsText(file);
+}
+
+/* INIT */
+updateStats();
+</script>
+</body>
+</html>
